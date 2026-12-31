@@ -1,0 +1,14 @@
+# /etc/pve/lxc/105.conf — sanitized (snapshot sections removed)
+arch: amd64
+cores: 6
+features: nesting=1,keyctl=1
+hostname: ubuntu
+memory: 4096
+net0: name=eth0,bridge=vmbr0,gw=192.168.1.1,hwaddr=BC:24:11:89:2A:5B,ip=192.168.1.206/24,type=veth
+onboot: 1
+ostype: ubuntu
+rootfs: nvme-thin-1tb:vm-105-disk-0,size=256G
+swap: 1024
+tags: community-script;nextcloud;os
+timezone: Europe/Athens
+unprivileged: 1

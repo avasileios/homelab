@@ -1,0 +1,12 @@
+[Unit]
+Description=Restic backup: Nextcloud data + DB dump -> OMV 4TB
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+ExecStart=/usr/local/bin/nc-restic-job.sh
+TimeoutStartSec=4h

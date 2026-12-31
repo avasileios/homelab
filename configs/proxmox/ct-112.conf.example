@@ -1,0 +1,23 @@
+# /etc/pve/lxc/112.conf — sanitized. OMV needs the 4 TB USB disk (privileged LXC).
+# The host does NOT mount the disk; the container owns it and exports NFS/SMB.
+arch: amd64
+cores: 4
+features: nesting=1,keyctl=1
+hostname: omv
+memory: 1024
+net0: name=eth0,bridge=vmbr0,gw=192.168.1.1,hwaddr=BC:24:11:03:F8:26,ip=192.168.1.205/24,type=veth
+onboot: 1
+ostype: debian
+rootfs: sata-thin-1tb:vm-112-disk-0,size=10G
+swap: 512
+tags: community-script;media
+timezone: Europe/Athens
+unprivileged: 0
+# --- USB disk passthrough (8:16/8:17 = sdb/sdb1, 21:1 = sg1 for SMART) ---
+lxc.cgroup2.devices.allow: b 8:16 rwm
+lxc.cgroup2.devices.allow: b 8:17 rwm
+lxc.mount.entry: /dev/sdb dev/sdb none bind,optional,create=file
+lxc.mount.entry: /dev/sdb1 dev/sdb1 none bind,optional,create=file
+lxc.cgroup2.devices.allow: c 21:1 rwm
+lxc.mount.entry: /dev/sg1 dev/sg1 none bind,optional,create=file
+lxc.mount.entry: /dev/disk dev/disk none bind,optional,create=dir

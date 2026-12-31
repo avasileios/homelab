@@ -1,0 +1,26 @@
+# Snippet of /opt/AdGuardHome/AdGuardHome.yaml (CT 113) — the rewrites block only.
+# Exact entries beat the wildcard; order does not matter.
+filtering:
+  rewrites:
+    - domain: '*.vantonopoulos.duckdns.org'
+      answer: 192.168.1.201
+      enabled: true
+    - domain: '*.vantonopoulos.gr'
+      answer: 192.168.1.201          # NPM — LAN clients go straight to the proxy
+      enabled: true
+    - domain: 'vantonopoulos.gr'
+      answer: 192.168.1.201
+      enabled: true
+    - domain: mail.vantonopoulos.gr
+      answer: 192.168.1.204          # mailcow SMTP/IMAP + web
+      enabled: true
+    - domain: auth.lan
+      answer: 192.168.1.218
+      enabled: true
+    - domain: authentik.lan
+      answer: 192.168.1.218
+      enabled: true
+
+# Note: after editing the YAML by hand, restart AdGuardHome
+#   systemctl restart AdGuardHome
+# and keep a backup next to the file.

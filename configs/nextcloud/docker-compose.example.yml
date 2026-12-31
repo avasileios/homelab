@@ -1,0 +1,65 @@
+# Sanitized copy of CT 105: /root/nextcloud-docker/docker-compose.yml
+# Real secrets are in the compose file on the host — never commit them.
+# Images are pinned (no floating tags).
+services:
+  db:
+    image: mariadb:10
+    container_name: nextcloud-db
+    restart: always
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
+    volumes:
+      - db:/var/lib/mysql
+      - ./db-tuning.cnf:/etc/mysql/conf.d/zz-hermes.cnf:ro
+    environment:
+      - MYSQL_ROOT_PASSWORD=CHANGE_ME
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=nextcloud
+      - MYSQL_PASSWORD=CHANGE_ME
+
+  redis:
+    image: redis:alpine
+    container_name: nextcloud-redis
+    restart: always
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - noeviction
+      - --tcp-keepalive
+      - "300"
+
+  nextcloud:
+    image: nextcloud:35-apache
+    container_name: nextcloud-app
+    restart: always
+    ports:
+      - "8080:80"
+    links:
+      - db
+      - redis
+    volumes:
+      - nextcloud:/var/www/html
+      - ./php-tuning.ini:/usr/local/etc/php/conf.d/zz-hermes-tuning.ini:ro
+      - ./apache-tuning.conf:/etc/apache2/conf-enabled/zz-hermes.conf:ro
+    environment:
+      - MYSQL_HOST=db
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=nextcloud
+      - MYSQL_PASSWORD=CHANGE_ME
+      - NEXTCLOUD_TRUSTED_DOMAINS=localhost 192.168.1.206 cloud.vantonopoulos.gr
+      - PHP_MEMORY_LIMIT=1024M
+      - PHP_UPLOAD_LIMIT=2G
+      - APACHE_BODY_LIMIT=2147483648
+      - PHP_OPCACHE_MEMORY_CONSUMPTION=256
+    depends_on:
+      - db
+      - redis
+
+volumes:
+  db:
+  nextcloud:

@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly homelab update / backup / certificate report to Telegram
+
+[Timer]
+OnCalendar=Sun *-*-* 08:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
