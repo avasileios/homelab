@@ -65,5 +65,5 @@
 <text x="790" y="908" fill="#94a3b8" font-size="11" text-anchor="start" font-weight="normal">• wildcard TLS for mail.vantonopoulos.gr (NPM cert, synced by cron)</text>
 <text x="790" y="938" fill="#94a3b8" font-size="11" text-anchor="start" font-weight="normal">• no-reply@ used by Vaultwarden + Authentik (SMTP 587 STARTTLS)</text>
 <text x="790" y="968" fill="#94a3b8" font-size="11" text-anchor="start" font-weight="normal">• backups: vzdump weekly (2.7 GB dump) — mail data inside</text>
-<text x="30" y="1080" fill="#64748b" font-size="10">mail flow — all MX/submission ports come from the MikroTik NAT; NPM serves only webmail/SOGo</text>
+<text x="30" y="1070" fill="#64748b" font-size="10">mail flow — all MX/submission ports come from the MikroTik NAT; NPM serves only webmail/SOGo</text>
 </svg>

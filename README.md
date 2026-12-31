@@ -19,7 +19,7 @@
 
 | | |
 |---|---|
-| **Hypervisor** | Proxmox VE 9 — single node, Intel i7-8700 (6 cores), 15.8 GB RAM, kernel 7.0 |
+| **Hypervisor** | Proxmox VE 9 — single node, 6-core CPU, 16 GB RAM |
 | **Guests** | **15 LXC** containers + **2 VMs** (Windows 11 Pro test VM · pfSense retired, kept stopped) |
 | **Reverse proxy** | Nginx Proxy Manager — **29 proxy hosts** behind a Let's Encrypt wildcard |
 | **SSO** | Authentik (OIDC): Nextcloud, Proxmox, custom invoice-tracker |
@@ -42,6 +42,7 @@ More diagrams:
 | [Network & remote access](docs/diagrams/network-access.svg) | WAN → MikroTik NAT → NPM / WireGuard / Warpgate paths, internal DNS rewrites |
 | [Mail flow](docs/diagrams/mail-flow.svg) | Mailcow 18 containers, inbound/outbound paths, Brevo relay, DNS records, 2FA app passwords |
 | [Backup & recovery](docs/diagrams/backup-flow.svg) | vzdump / restic / PVE-config pipelines, retention, verification |
+| [SSO flow](docs/diagrams/sso-flow.svg) | Authentik OIDC authorization-code flow, claims mapping, the three integrated apps |
 
 > All diagrams are generated as hand-written SVG by [`tools/gen_diagrams.py`](tools/gen_diagrams.py) (stdlib only) —
 > no external diagram service, editable and diff-able.
@@ -52,7 +53,7 @@ More diagrams:
 Internet (PPPoE, dynamic IPv4)
     │  80/443 NAT → 192.168.1.201 (NPM)          UDP 51821 → WireGuard
     ▼
-MikroTik RB3011 (RouterOS 7) — DHCP, NAT, DNS → 192.168.1.213, WG server
+MikroTik router (RouterOS 7) — DHCP, NAT, DNS → 192.168.1.213, WG server
     │  vmbr0 192.168.1.0/24
     ▼
 Proxmox VE 9 — 192.168.1.200 — 15 LXC + 2 VM
@@ -71,7 +72,7 @@ Proxmox VE 9 — 192.168.1.200 — 15 LXC + 2 VM
     ├── CT 113 dns                   .213  AdGuard Home
     ├── CT 114 authentik             .218  OIDC SSO provider
     ├── CT 201 debiantest            .199  Debian (idle)
-    ├── VM 300 win11                 .210  Windows 11 Pro · balloon 4096–8192 MB
+    ├── VM 300 win11                 .210  Windows 11 Pro · memory balloon
     └── VM 200 pfsense               —     retired, kept stopped
 ```
 
@@ -89,19 +90,15 @@ Proxmox VE 9 — 192.168.1.200 — 15 LXC + 2 VM
 
 ## Hardware & storage
 
-| | |
-|---|---|
-| CPU | Intel **i7-8700** — 6 cores / 6 threads |
-| RAM | 15.8 GB |
-| Disks | NVMe **Kingston SNV3S1000G** 1 TB · SATA **Kingston SKC6001024G** 1 TB · **Seagate IronWolf 4 TB** (USB, owned by OMV) |
-| Network | MikroTik **RB3011UiAS** (RouterOS 7) — LAN 192.168.1.0/24 · WireGuard · DNS to AdGuard |
+A single 6-core x86 host with 16 GB RAM and three disks: an NVMe SSD (1 TB) for the guest disks,
+a SATA SSD (1 TB) for secondary guests, and a **4 TB USB HDD** owned by OMV for backups.
 
-| Storage | Type | Backing | Holds |
-|---|---|---|---|
-| `nvme-thin-1tb` | LVM-thin | NVMe, 832 GB | all guest disks (except CT 111/112/VM 200) |
-| `sata-thin-1tb` | LVM-thin | SATA SSD, 998 GB | CT 111, CT 112, VM 200 |
-| `local` | dir | NVMe root, 96 GB | ISOs, templates, snippets |
-| `backup-4tb` | **NFS** from CT 112 | 4 TB USB HDD | vzdump dumps, PVE config archives, restic repo |
+| Storage | Type | Holds |
+|---|---|---|
+| `nvme-thin-1tb` | LVM-thin on NVMe SSD | all guest disks (except CT 111/112/VM 200) |
+| `sata-thin-1tb` | LVM-thin on SATA SSD | CT 111, CT 112, VM 200 |
+| `local` | dir (host root) | ISOs, templates, snippets |
+| `backup-4tb` | **NFS** from CT 112 | vzdump dumps, PVE config archives, restic repo |
 
 The 4 TB disk is **not** mounted by the host: CT 112 (OMV, privileged) owns it and exports it over NFS/SMB.
 See [`docs/network.md`](docs/network.md) and [`configs/proxmox/ct-112.conf.example`](configs/proxmox/ct-112.conf.example).
@@ -110,28 +107,27 @@ See [`docs/network.md`](docs/network.md) and [`configs/proxmox/ct-112.conf.examp
 
 ## Guest inventory
 
-| ID | Host | IP | vCPU · RAM (right-sized) | Rootfs | Runs |
-|---|---|---|---|---|---|
-| 100 | nginxproxymanager | 192.168.1.201 | 1 · 1024 MB | 8 G | Nginx Proxy Manager (native), 29 hosts |
-| 101 | ubuntuhomeassist | 192.168.1.202 | 3 · 3072 MB | 25 G | Home Assistant + Mosquitto + govee2mqtt |
-| 102 | vaultwarden | 192.168.1.203 | 2 · 512 MB | 20 G | Vaultwarden |
-| 103 | debianmail | 192.168.1.204 | 2 · 6144 MB | 60 G | Mailcow (18 containers) |
-| 104 | hermes | 192.168.1.207 | 6 · 4096 MB | 100 G | Hermes agent, tvview, fail2ban, ufw |
-| 105 | nextcloud | 192.168.1.206 | 6 · 4096 MB | 256 G | Nextcloud 35 (Apache + MariaDB + Redis), static sites |
-| 106 | invoice-tracker | 192.168.1.209 | 1 · 512 MB | 10 G | Express + better-sqlite3 app (Node 22) |
-| 107 | uptimekuma | 192.168.1.208 | 1 · 512 MB | 4 G | Uptime Kuma → Telegram |
-| 108 | warpgate | 192.168.1.117 | 1 · 768 MB | 4 G | Warpgate bastion |
-| 109 | nametag | 192.168.1.215 | 2 · 3072 MB | 8 G | Nametag CRM (stopped by default) |
-| 111 | watchyourlan | 192.168.1.116 | 1 · 512 MB | 2 G | WatchYourLAN (stopped by default) |
-| 112 | omv | 192.168.1.205 | 4 · 1024 MB | 10 G + 4 TB | OpenMediaVault 7 (privileged, USB disk passthrough) |
-| 113 | dns | 192.168.1.213 | 1 · 1024 MB | 4 G | AdGuard Home |
-| 114 | authentik | 192.168.1.218 | 2 · 2048 MB | 16 G | Authentik (OIDC) |
-| 201 | debiantest | 192.168.1.199 | 4 · 512 MB | 100 G | Debian (idle) |
-| VM 300 | win11 | 192.168.1.210 | 4 · 8192 MB, **balloon 4096** | 64 G | Windows 11 Pro · noVNC console |
+| ID | Host | IP | Runs |
+|---|---|---|---|
+| 100 | nginxproxymanager | 192.168.1.201 | Nginx Proxy Manager (native), 29 hosts |
+| 101 | ubuntuhomeassist | 192.168.1.202 | Home Assistant + Mosquitto + govee2mqtt |
+| 102 | vaultwarden | 192.168.1.203 | Vaultwarden |
+| 103 | debianmail | 192.168.1.204 | Mailcow (18 containers) |
+| 104 | hermes | 192.168.1.207 | Hermes agent, tvview, fail2ban, ufw |
+| 105 | nextcloud | 192.168.1.206 | Nextcloud 35 (Apache + MariaDB + Redis), static sites |
+| 106 | invoice-tracker | 192.168.1.209 | Express + better-sqlite3 app (Node) |
+| 107 | uptimekuma | 192.168.1.208 | Uptime Kuma → Telegram |
+| 108 | warpgate | 192.168.1.117 | Warpgate bastion |
+| 109 | nametag | 192.168.1.215 | Nametag CRM (stopped by default) |
+| 111 | watchyourlan | 192.168.1.116 | WatchYourLAN (stopped by default) |
+| 112 | omv | 192.168.1.205 | OpenMediaVault 7 (privileged, USB disk passthrough) |
+| 113 | dns | 192.168.1.213 | AdGuard Home |
+| 114 | authentik | 192.168.1.218 | Authentik (OIDC) |
+| 201 | debiantest | 192.168.1.199 | Debian (idle) |
+| VM 300 | win11 | 192.168.1.210 | Windows 11 Pro · noVNC console |
 
-> Memory limits were **right-sized** after a full resource audit (2026-12): the total ceiling went from
-> ~46 GB to ~15 GB while every guest still has 2–8× headroom over its real usage. The Windows VM is the
-> only large consumer (balloon can shrink it live to 4 GB: `qm monitor 300 balloon 4096`).
+> All guests were **right-sized** after a resource audit: memory ceilings sit comfortably above real
+> usage, and the Windows VM has an elastic memory balloon instead of a fixed allocation.
 
 ---
 
@@ -144,6 +140,8 @@ See [`docs/network.md`](docs/network.md) and [`configs/proxmox/ct-112.conf.examp
 - Default site redirects unknown Host headers to the apex.
 
 ### 🔐 SSO — Authentik (CT 114)
+![SSO flow](docs/diagrams/sso-flow.svg)
+
 - **OIDC provider** `auth.vantonopoulos.gr` (Authentik, PostgreSQL, Python 3).
 - Applications: **Nextcloud** (provider identifier `SSO`), **Proxmox VE** (OIDC realm), **invoice-tracker**.
 - Flows: authentication (TOTP MFA available), recovery (email), user settings; SMTP via local mailcow.
@@ -151,13 +149,13 @@ See [`docs/network.md`](docs/network.md) and [`configs/proxmox/ct-112.conf.examp
 
 ### 📧 Mail — Mailcow (CT 103)
 - **18 containers** (postfix, dovecot, rspamd, sogo, nginx, clamd, mysql, redis, unbound, …).
-- **7 mailboxes** (5 GB each) — `vasilis@`, `info@`, `admin@`, `postmaster@`, `abuse@`, `misc@`, `no-reply@`.
+- **7 mailboxes** — `vasilis@`, `info@`, `admin@`, `postmaster@`, `abuse@`, `misc@`, `no-reply@`.
 - DNS: `MX mail.vantonopoulos.gr`, `SPF v=spf1 mx include:spf.brevo.com ~all`, DKIM (`dkim._domainkey`),
   `DMARC p=quarantine`, `TLS-RPT _smtp._tls`.
 - **Outbound via Brevo relay** (dynamic WAN IP → no self-hosted reputation).
 - Server-side copies of sent mail (`sender_bcc` → `+sent`), sieve rejects mail to `no-reply@`,
   SOGo identities + signatures, **TOTP 2FA** → IMAP/SMTP clients use **app passwords**.
-- TLS: Let's Encrypt wildcard (same `*.vantonopoulos.gr`). Backups: weekly vzdump (2.7 GB) + …
+- TLS: Let's Encrypt wildcard (same `*.vantonopoulos.gr`). Backups: weekly vzdump + restic
 - See the [mail flow diagram](docs/diagrams/mail-flow.svg).
 
 ### 🔑 Vaultwarden (CT 102)
@@ -180,7 +178,7 @@ See [`docs/network.md`](docs/network.md) and [`configs/proxmox/ct-112.conf.examp
 - DoH upstream (Cloudflare + Quad9, load-balanced), bootstrap 1.1.1.1 / 9.9.9.9.
 - **≈1.4 M filter rules**: AdGuard DNS, OISD Big, HaGeZi NSFW, Phishing Army, HaGeZi Threat Intel.
 - Rewrites: `*.vantonopoulos.gr → 192.168.1.201` (NPM), `mail.vantonopoulos.gr → 192.168.1.204`.
-- 1 GB RAM is the minimum for >1 M rules (an OOM incident at 512 MB is documented in
+- >1 M filter rules need a generous memory limit (an OOM incident is documented in
   [`docs/lessons-learned.md`](docs/lessons-learned.md)).
 
 ### 🛡️ Remote access
@@ -242,9 +240,33 @@ restic `check --read-data-subset=2%` clean; two file restores matched sha256; fu
 
 ---
 
+## Design decisions (ADR-style)
+
+| Decision | Why |
+|---|---|
+| Proxmox VE + one unprivileged LXC per service | isolation on a single host; per-guest snapshots and backups |
+| Authentik as the only IdP (OIDC) | central SSO with MFA where the app supports OIDC |
+| Nginx Proxy Manager + one wildcard cert | 29 hostnames behind one TLS endpoint, one renewal path |
+| Mailcow + Brevo relay | real domain mail despite a dynamic residential WAN IP |
+| AdGuard Home as LAN DNS | DoH upstreams, ad-block, exact internal rewrites |
+| WireGuard on the router + Warpgate bastion | remote admin without exposing SSH/UI; session audit |
+| vzdump + restic + PVE-config archive | recoverability at guest, data and host-config level |
+| Uptime Kuma + weekly Telegram report | light monitoring plus a weekly health digest |
+
+Full notes (context, alternatives, consequences): [`docs/decisions.md`](docs/decisions.md)
+
+## Threat model in one screen
+
+- **Surface:** 80/443 → reverse proxy, mail ports, WireGuard UDP — everything else LAN-only.
+- **Auth:** SSO + TOTP where supported; app passwords for mail clients; hashed admin tokens.
+- **Detection:** fail2ban, Uptime Kuma, weekly health report (certs/pools/backups), SMART guard, Warpgate audit.
+- **Residual risk:** no off-site backup copy, flat LAN, single host (no HA).
+
+Details: [`docs/threat-model.md`](docs/threat-model.md) · runbooks: [`docs/runbooks.md`](docs/runbooks.md)
+
 ## Lessons learned (short version)
 
-1. **AdGuard at 512 MB OOMs with 1 M+ filter rules** → 1024 MB, re-enable parental list after OOM.
+1. **AdGuard OOMs under-tuned with 1 M+ filter rules** → larger memory limit, re-enable parental list after OOM.
 2. **Mailcow cert is for `*.vantonopoulos.gr`** — connecting with the IP fails certificate validation;
    always use `mail.vantonopoulos.gr` (it resolves to the LAN IP via an exact rewrite).
 3. **Mailbox TFA ⇒ IMAP needs app password**; and clearing a TFA-locked mailbox is not done by resetting
@@ -270,13 +292,16 @@ Full write-ups: [`docs/lessons-learned.md`](docs/lessons-learned.md)
 │   └── gen_diagrams.py          # generates docs/diagrams/*.svg (stdlib only)
 ├── docs/
 │   ├── architecture.md          # deeper architecture notes
-│   ├── network.md               # network/DNS/NAT/WireGuard/Warpgate
+│   ├── decisions.md             # ADR-style design decisions
+│   ├── threat-model.md          # assets, adversaries, controls, residual risks
+│   ├── runbooks.md              # ops: add guest/proxy/SSO app, restore, rotate, break-glass
+│   ├── network.md               # network/DNS/WireGuard/Warpgate
 │   ├── services.md              # per-guest details
 │   ├── security.md              # hardening checklist
 │   ├── backups.md               # backup + restore procedures
 │   ├── lessons-learned.md       # incident log with root causes
 │   ├── cv-bullets.md            # project entry for a CV / LinkedIn
-│   ├── diagrams/                # architecture, network, mail, backup (SVG)
+│   ├── diagrams/                # architecture, network, mail, backup, SSO (SVG)
 │   └── screenshots/             # Proxmox UI captures
 └── configs/
     ├── nextcloud/               # docker-compose example + tuning files

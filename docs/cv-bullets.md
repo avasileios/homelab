@@ -5,8 +5,8 @@
 **Homelab — self-hosted infrastructure (Proxmox VE · Linux · Docker · OIDC SSO · Mail)**
 2024 – present · [github.com/avasileios/homelab](https://github.com/avasileios/homelab)
 
-- Designed and operate a 17-guest Proxmox VE environment (15 LXC + 2 VMs) on a single i7-8700 host;
-  right-sized memory ceilings from ~46 GB to ~15 GB and added a memory-balloon strategy for the Windows VM.
+- Designed and operate a 17-guest Proxmox VE environment (15 LXC + 2 VMs) on a single host;
+  right-sized memory limits and added a memory-balloon strategy for the Windows VM.
 - Built a self-hosted mail stack (Mailcow, 18 containers) with SPF/DKIM/DMARC, TLS-RPT, Let's Encrypt
   wildcard TLS, Brevo outbound relay, sieve filtering and TOTP-protected mailboxes with app passwords.
 - Centralised authentication with Authentik (OIDC): SSO for Nextcloud, Proxmox VE and a custom Node.js
@@ -18,7 +18,7 @@
 
 ## Detailed bullets (if a longer section is allowed)
 
-- **Platform:** Proxmox VE 9 on Intel i7-8700 (6c, 15.8 GB), LVM-thin NVMe/SATA storage, NFS backup target on
+- **Platform:** Proxmox VE 9 on a 6-core 16 GB host, LVM-thin NVMe/SATA storage, NFS backup target on
   an OMV-managed 4 TB USB disk; 15 unprivileged LXC containers and 2 VMs.
 - **Identity:** Authentik OIDC provider integrated with Nextcloud (`user_oidc`), Proxmox OIDC realm and
   a custom Express app; TOTP MFA and self-service recovery flows; SMTP via own mail server.

@@ -5,7 +5,6 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 100 — nginxproxymanager (`192.168.1.201`)
 
-- 1 vCPU · 1024 MB · 8 GB rootfs (`nvme-thin-1tb`)
 - **Nginx Proxy Manager** (native install under `/app`), OpenResty, admin `:81`.
 - 29 active proxy hosts, wildcard TLS (`npm-3` certificate, Let's Encrypt DNS-01).
 - DDNS updater scripts (`cloudflare-ddns.sh`, `duckdns-update.sh`) run every minute.
@@ -14,7 +13,6 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 101 — ubuntuhomeassist / Home Assistant (`192.168.1.202`)
 
-- 3 vCPU · 3072 MB · 25 GB rootfs
 - **Home Assistant** — docker (`/opt/homeassistant`, network_mode: host, image pinned `ghcr.io/home-assistant/home-assistant (pinned tag)`), `:8123`.
 - **Mosquitto** (`/opt/mosquitto`) `:1883` with password file; **govee2mqtt** (pinned digest) for the Govee TV backlight.
 - wyoming-whisper + wyoming-piper for voice (STT/TTS).
@@ -24,7 +22,6 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 102 — vaultwarden (`192.168.1.203`)
 
-- 2 vCPU · 512 MB · 20 GB rootfs
 - **Vaultwarden** native (`/opt/vaultwarden/bin/vaultwarden`), systemd unit, `ROCKET_TLS` self-signed on `:8000`, NPM terminates real TLS.
 - `DOMAIN=https://vault.vantonopoulos.gr`, `SIGNUPS_ALLOWED=false`, `WEB_VAULT_ENABLED=true`.
 - **SMTP** configured against Mailcow (`mail.vantonopoulos.gr:587`, STARTTLS, `no-reply@`) → invites & emergency-access mail work.
@@ -34,7 +31,6 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 103 — debianmail / Mailcow (`192.168.1.204`)
 
-- 2 vCPU · **6144 MB** (was 4096 + 512 swap — raised after swap hit 100%) · 60 GB rootfs
 - **Mailcow** (`/opt/mailcow-dockerized`, docker compose) — 18 containers:
   nginx, postfix, rspamd, dovecot, sogo, unbound, clamd, redis, mysql, memcached, acme, netfilter, watchdog, php-fpm, olefy, postfix-tlspol, ofelia, dockerapi.
 - 7 mailboxes: `vasilis@`, `info@`, `admin@`, `postmaster@`, `abuse@`, `misc@`, `no-reply@` (5 GB each).
@@ -47,7 +43,6 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 104 — hermes (`192.168.1.207`)
 
-- 6 vCPU · 4096 MB · 100 GB rootfs
 - **Hermes agent** (the AI ops assistant that manages this lab), gateway `:9119`, dashboard `nikolina.vantonopoulos.gr`.
 - `tvview` on `:8099` (Android TV adb screenshots over HTTP), `site-preview`.
 - **fail2ban** (sshd + custom jails) + **ufw** enabled.
@@ -56,7 +51,6 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 105 — nextcloud / sites (`192.168.1.206`)
 
-- 6 vCPU · 4096 MB · **256 GB** rootfs (data inside docker volume)
 - **Nextcloud 35** — docker compose (`/root/nextcloud-docker`):
   `nextcloud:35-apache` + `mariadb:10` + `redis:alpine`, `:8080` → `cloud.vantonopoulos.gr`.
 - Tuning: OPcache 256 MB, APCu 128 MB, PHP memory 1 GB, upload 2 GB, `LimitRequestBody 2 GiB`;
@@ -68,7 +62,6 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 106 — invoice-tracker (`192.168.1.209`)
 
-- 1 vCPU · 512 MB · 10 GB rootfs
 - Node (`/opt/node22`), Express + `better-sqlite3` (WAL), `/opt/invoice-tracker`, systemd `invoice-tracker.service`.
 - Secrets in `/etc/invoice-tracker.env` (600), `COOKIE_SECURE=true`.
 - Custom **OIDC SSO** in front of the app (`/api/me` 200 verified with Authentik user).
@@ -77,14 +70,12 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 107 — uptimekuma (`192.168.1.208`)
 
-- 1 vCPU · 512 MB · 4 GB rootfs (63% used — small)
 - **Uptime Kuma** native (`/opt/uptime-kuma`) on `:3001` → `uptime.vantonopoulos.gr`.
 - 11 monitors, 1 Telegram notification channel, `maxretries=2`.
 - Backup in weekly vzdump.
 
 ## CT 108 — warpgate (`192.168.1.117`)
 
-- 1 vCPU · 768 MB · 4 GB rootfs
 - **Warpgate** (`/opt/warpgate/warpgate`), data `/opt/warpgate_data` (sqlite db, warpgate.yaml, certs).
 - Listeners: SSH proxy `:2222`, web/admin `:8888`; MySQL/Postgres/K8s listeners disabled.
 - Users: `admin` (admin role + homelab-admin), `hermes` (pubkey from CT 104), `nikolina` (limited).
@@ -96,18 +87,18 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 109 — nametag (`192.168.1.215`)
 
-- 2 vCPU · 3072 MB · 8 GB — **stopped by default** (personal CRM, Next.js + PostgreSQL 16).
+- **Stopped by default** (personal CRM, Next.js + PostgreSQL).
 - URL `papapan.vantonopoulos.gr` (NPM host currently disabled).
 - Target `ct109-nametag` + alias `ssh ct109` exist.
 
 ## CT 111 — watchyourlan (`192.168.1.116`)
 
-- 1 vCPU · 512 MB · 2 GB (sata-thin) — **stopped by default**.
+- **Stopped by default**.
 - WatchYourLAN `:8840` — LAN device discovery with named devices.
 
 ## CT 112 — omv / OpenMediaVault (`192.168.1.205`)
 
-- 4 vCPU · 1024 MB · 10 GB rootfs (sata-thin) + **4 TB USB** (`/dev/sdb1`, ext4 label `data-4tb`)
+- **4 TB USB** (`/dev/sdb1`, ext4 label `data-4tb`)
 - **OpenMediaVault 7** (Debian), privileged LXC with device passthrough:
   `lxc.cgroup2.devices.allow b 8:16/8:17`, `c 21:1` (sg), `lxc.mount.entry` for `/dev/sdb`, `/dev/sdb1`, `/dev/sg1`, `/dev/disk`.
 - Serves **NFS** `backup-4tb` (→ PVE vzdump, PVE config, restic repo) and **SMB** `[Data]`.
@@ -115,14 +106,13 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 113 — dns / AdGuard Home (`192.168.1.213`)
 
-- 1 vCPU · **1024 MB** · 4 GB — **1 GB is the minimum** for >1 M filter rules (see lessons learned).
+- 1 M+ filter rules are memory-hungry (see lessons learned).
 - **AdGuard Home** (`/opt/AdGuardHome`), native systemd, UI `:3000` → `dns.vantonopoulos.gr`.
 - DoH upstream Cloudflare+Quad9, bootstrap 1.1.1.1/9.9.9.9; ~1.4 M rules.
 - Rewrites: `*.vantonopoulos.gr → 192.168.1.201`, `mail. → 192.168.1.204`, `auth.lan`/`authentik.lan` → `.218`.
 
 ## CT 114 — authentik (`192.168.1.218`)
 
-- 2 vCPU · 2048 MB · 16 GB rootfs
 - **Authentik** (community-scripts native build): server + worker + PostgreSQL + Redis(embedded), Python 3.
 - `base_url: https://auth.vantonopoulos.gr` (NPM host 45), `auth.lan`/`authentik.lan` → .218.
 - Admin `vasilis` — password file on CT 104, API token `/root/.ak-token` (CT 114).
@@ -132,18 +122,18 @@ Everything is a Proxmox LXC container on `vmbr0` unless noted. All versions are 
 
 ## CT 201 — debiantest (`192.168.1.199`)
 
-- 4 vCPU · 512 MB · 100 GB rootfs — Debian, idle. Kept as a scratch/test container.
+- Debian, idle. Kept as a scratch/test container.
 
 ## VM 300 — win11 (`192.168.1.210`)
 
-- 4 vCPU · 8192 MB with **balloon 4096** · 64 GB on sata-thin · `onboot: 0` (owner starts on demand).
+- Memory **balloon** enabled, `onboot: 0` (owner starts on demand).
 - Windows 11 Pro + AtlasOS, q35/OVMF/vTPM, e1000 NIC on vmbr0.
 - Console via noVNC.
 - `qm monitor 300 balloon 4096` shrinks it live (RSS 8.1 → 4.1 GB).
 
 ## VM 200 — pfsense (retired)
 
-- 2 vCPU · 4096 MB · 20 GB (sata) — **stopped, intentionally kept** (3 NICs on vmbr0/vmbr99/vmbr10). Do not delete unless the owner decides.
+- **Stopped, intentionally kept** (3 NICs on vmbr0/vmbr99/vmbr10). Do not delete unless the owner decides.
 
 ---
 

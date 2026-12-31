@@ -5,7 +5,7 @@ the way they are.
 
 ## Design principles
 
-1. **One box, many small guests.** Proxmox VE on a single Intel i7-8700 with 16 GB RAM.
+1. **One box, many small guests.** Proxmox VE on a single 6-core host with 16 GB RAM.
    Every service is its own unprivileged LXC container (or a VM when it needs its own kernel/OS).
    That keeps blast radius small, upgrades isolated, and makes backup/restore a per-guest operation.
 2. **Zero budget for software.** Everything runs on free/open-source software and free tiers:
@@ -51,30 +51,13 @@ the way they are.
 
 ## Guest sizing
 
-After a full resource audit (Dec 2026) every container was right-sized:
+After a resource audit (Dec 2026) every container was right-sized: memory ceilings now sit
+comfortably above real usage (typically 2–8× headroom), which prevents a single runaway process from
+pushing the host into swap.
 
-| Guest | Before (MB) | After (MB) | Real usage (cgroup) |
-|---|---:|---:|---:|
-| CT 101 Home Assistant | 6144 | 3072 | ~316 |
-| CT 104 Hermes | 8192 | 4096 | ~900 |
-| CT 105 Nextcloud | 8096 | 4096 | ~480 |
-| CT 114 Authentik | 4096 | 2048 | ~315 |
-| CT 112 OMV | 4096 | 1024 | ~157 |
-| CT 100 NPM | 2048 | 1024 | ~190 |
-| CT 102 Vaultwarden | 1024 | 512 | ~206 |
-| CT 106 invoice-tracker | 1024 | 512 | ~96 |
-| CT 107 Uptime Kuma | 1024 | 512 | ~195 |
-| CT 108 Warpgate | 512 | 768 | ~190 |
-| CT 201 debiantest | 4096 | 512 | ~42 |
-| CT 103 Mailcow | 6144 | *unchanged* | ~2690 |
-| CT 113 AdGuard | 1024 | *unchanged* | ~310 |
-
-The total memory **ceiling** dropped from ~46 GB to ~15 GB. Containers only consume what they actually
-touch, but the lowered ceilings prevent a runaway process from pushing the host into swap.
-
-**VM 300 (win11)** was the single biggest consumer: 8192 MB with `balloon: 0`.
-Now: `onboot: 0` (start on demand) and `balloon: 4096`; live shrink with
-`qm monitor 300 balloon 4096` → qemu RSS 8075 → 4079 MB.
+**VM 300 (win11)** was the single biggest consumer: it had a fixed 8 GB allocation and no balloon.
+Now: `onboot: 0` (start on demand) and a **memory balloon**; the guest can be shrunk live with
+`qm monitor 300 balloon 4096` (qemu RSS drops from ~8 GB to ~4 GB). A hard cap is a `memory` change.
 
 ## Boot & failure design
 

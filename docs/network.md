@@ -8,7 +8,7 @@
                  TCP 80/443                           UDP 51821
                        │                                    │
                  ┌─────▼────────────────────────────────────▼──┐
-                 │  MikroTik RB3011UiAS · RouterOS 7       │
+                 │  MikroTik router · RouterOS 7       │
                  │  192.168.1.1/24 · DHCP .100–.200              │
                  │  DNS → 192.168.1.213 (AdGuard)               │
                  │  WireGuard homelab-vpn 10.0.0.0/28            │
@@ -24,7 +24,7 @@
 | Item | Value |
 |---|---|
 | LAN subnet | `192.168.1.0/24` |
-| Router | MikroTik RB3011 — `192.168.1.1` |
+| Router | MikroTik router — `192.168.1.1` |
 | DHCP | MikroTik, range `.100–.200` (AdGuard DHCP is disabled) |
 | DNS | `192.168.1.213` (AdGuard Home) as primary; router DNS as fallback |
 | Bridge | `vmbr0` — all guests |

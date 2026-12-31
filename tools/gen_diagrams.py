@@ -103,7 +103,7 @@ def overview():
     s.append(box(990, 92, 460, 78, "Let's Encrypt wildcard", ["*.vantonopoulos.gr · DNS-01 via NPM · auto-renew"], "amber"))
 
     # edge row
-    s.append(box(30, 220, 340, 120, "MikroTik RB3011 · RouterOS 7",
+    s.append(box(30, 220, 340, 120, "MikroTik router · RouterOS 7",
                  ["LAN 192.168.1.1/24 · DHCP · DNS → .213",
                   "NAT 80/443 → NPM · 25/465/587/993 → .204",
                   "WireGuard homelab-vpn :51821 · 10.0.0.0/28"], "orange", 13, 10))
@@ -133,26 +133,26 @@ def overview():
     # host container
     hx, hy, hw, hh = 30, 400, 1420, 640
     s.append(f'<rect x="{hx}" y="{hy}" width="{hw}" height="{hh}" rx="14" fill="#050a12" stroke="#334155" stroke-width="2" stroke-dasharray="8,4"/>')
-    s.append(label(hx + 20, hy + 28, "PROXMOX VE 9  —  node pve  —  Intel i7-8700 (6 cores)  —  15.8 GB RAM  —  kernel 7.0", 14, TXT, weight="700"))
+    s.append(label(hx + 20, hy + 28, "PROXMOX VE 9  —  node pve  —  6-core CPU  —  16 GB RAM  —  kernel 7.0", 14, TXT, weight="700"))
 
     guests = [
-        ("CT 100 · Nginx Proxy Manager", ".201 · 1c · 1024 MB", "29 hosts · wildcard TLS", "cyan"),
-        ("CT 101 · Home Assistant", ".202 · 3c · 3072 MB", "Home Assistant · Mosquitto · govee2mqtt", "emerald"),
-        ("CT 102 · Vaultwarden", ".203 · 2c · 512 MB", "Vaultwarden · SMTP · invitations", "emerald"),
-        ("CT 103 · debianmail", ".204 · 2c · 6144 MB", "Mailcow 18 containers · Brevo relay", "emerald"),
-        ("CT 104 · hermes", ".207 · 6c · 4096 MB", "Hermes agent · fail2ban · ufw", "violet"),
-        ("CT 105 · nextcloud", ".206 · 6c · 4096 MB", "Nextcloud 35 · MariaDB · Redis · restic", "emerald"),
-        ("CT 106 · invoice-tracker", ".209 · 1c · 512 MB", "Express + SQLite · OIDC SSO", "emerald"),
-        ("CT 107 · uptimekuma", ".208 · 1c · 512 MB", "Uptime Kuma · Telegram alerts", "violet"),
-        ("CT 108 · warpgate", ".117 · 1c · 768 MB", "Warpgate bastion", "rose"),
-        ("CT 109 · nametag", ".215 · 2c · 3072 MB", "Nametag CRM (personal CRM) · stopped", "emerald"),
-        ("CT 111 · watchyourlan", ".116 · 1c · 512 MB", "WatchYourLAN · stopped", "emerald"),
-        ("CT 112 · omv", ".205 · 4c · 1024 MB", "OpenMediaVault 7 · 4 TB USB · NFS/SMB", "violet"),
-        ("CT 113 · dns", ".213 · 1c · 1024 MB", "AdGuard Home · ≈1.4 M filter rules", "violet"),
-        ("CT 114 · authentik", ".218 · 2c · 2048 MB", "Authentik · OIDC SSO", "rose"),
-        ("CT 201 · debiantest", ".199 · 4c · 512 MB", "Debian idle test container", "slate"),
-        ("VM 300 · win11", ".210 · 4c · 8192 MB (balloon 4096)", "Windows 11 · noVNC", "amber"),
-        ("VM 200 · pfsense", "stopped · 4c · 4096 MB", "old lab firewall (vmbr99/vmbr10)", "slate"),
+        ("CT 100 · Nginx Proxy Manager", ".201", "29 hosts · wildcard TLS", "cyan"),
+        ("CT 101 · Home Assistant", ".202", "Home Assistant · Mosquitto · govee2mqtt", "emerald"),
+        ("CT 102 · Vaultwarden", ".203", "Vaultwarden · SMTP · invitations", "emerald"),
+        ("CT 103 · debianmail", ".204", "Mailcow 18 containers · Brevo relay", "emerald"),
+        ("CT 104 · hermes", ".207", "Hermes agent · fail2ban · ufw", "violet"),
+        ("CT 105 · nextcloud", ".206", "Nextcloud 35 · MariaDB · Redis · restic", "emerald"),
+        ("CT 106 · invoice-tracker", ".209", "Express + SQLite · OIDC SSO", "emerald"),
+        ("CT 107 · uptimekuma", ".208", "Uptime Kuma · Telegram alerts", "violet"),
+        ("CT 108 · warpgate", ".117", "Warpgate bastion", "rose"),
+        ("CT 109 · nametag", ".215", "Nametag CRM (personal CRM) · stopped", "emerald"),
+        ("CT 111 · watchyourlan", ".116", "WatchYourLAN · stopped", "emerald"),
+        ("CT 112 · omv", ".205", "OpenMediaVault 7 · 4 TB USB · NFS/SMB", "violet"),
+        ("CT 113 · dns", ".213", "AdGuard Home · ≈1.4 M filter rules", "violet"),
+        ("CT 114 · authentik", ".218", "Authentik · OIDC SSO", "rose"),
+        ("CT 201 · debiantest", ".199", "Debian idle test container", "slate"),
+        ("VM 300 · win11", ".210", "Windows 11 · noVNC", "amber"),
+        ("VM 200 · pfsense", "stopped", "old lab firewall (vmbr99/vmbr10)", "slate"),
     ]
     cols = [52, 398, 744, 1090]
     bw, bh = 322, 84
@@ -168,7 +168,7 @@ def overview():
         if t in ("VM 200 · pfsense", "CT 109 · nametag", "CT 111 · watchyourlan"):
             s.append(label(x + bw - 12, y + 20, "stopped", 9, DIM, anchor="end"))
 
-    s.append(label(hx + 20, hy + hh - 16, "storage: nvme-thin-1tb (LVM-thin 832 GB, 35%)  ·  sata-thin-1tb (998 GB, 6%)  ·  local dir (96 GB)  ·  backup-4tb NFS → OMV 4 TB USB (18%)", 10.5, MUTED))
+    s.append(label(hx + 20, hy + hh - 16, "storage: NVMe LVM-thin pool  ·  SATA LVM-thin pool  ·  local dir  ·  backup-4tb NFS → OMV 4 TB USB", 10.5, MUTED))
 
     # bottom flows
     s.append(box(30, 1070, 460, 80, "vzdump — weekly", ["Sun 22:00 · snapshot · zstd · keep-weekly 8 · +monthly 3",
@@ -182,7 +182,7 @@ def overview():
     s.append(arrow(1220, 1040, 1220, 1068, "violet"))
 
     s.append(svg_end("generated from the live homelab — all IPs are RFC1918 / internal"))
-    return "".join(s).replace("{H}", str(H))
+    return "".join(s).replace("{H}", str(H - 10))
 
 
 # ------------------------------------------------------------------ 2. NETWORK & ACCESS
@@ -207,7 +207,7 @@ def network():
     s.append(arrow(1200, 185, 1200, 258, "rose", dash="4,3"))
 
     lan_nodes = [
-        (40,  "MikroTik RB3011", ".1 · RouterOS 7", "DHCP · NAT · WG · DNS .213", "orange"),
+        (40,  "MikroTik router", ".1 · RouterOS 7", "DHCP · NAT · WG · DNS .213", "orange"),
         (280, "Nginx Proxy Manager", "CT 100 · .201", "29 proxy hosts · :443", "cyan"),
         (520, "AdGuard Home", "CT 113 · .213", "DNS :53 · 1.4M rules", "violet"),
         (760, "Warpgate bastion", "CT 108 · .117", "SSH 2222 · UI 8888", "rose"),
@@ -241,7 +241,7 @@ def network():
                   "filters: OISD Big + AdGuard DNS + HaGeZi NSFW + Phishing Army + HaGeZi Threat Intel ≈ 1.4 M domains"], "violet", 13, 10))
 
     s.append(svg_end("LAN-only diagram · the only ports reachable from the internet are 80/443 (NPM) and UDP 51821 (WireGuard)"))
-    return "".join(s).replace("{H}", str(H))
+    return "".join(s).replace("{H}", str(H - 10))
 
 
 # ------------------------------------------------------------------ 3. MAIL FLOW
@@ -311,7 +311,7 @@ def mail():
         s.append(label(790, yy, ln, 11, MUTED)); yy += 30
 
     s.append(svg_end("mail flow — all MX/submission ports come from the MikroTik NAT; NPM serves only webmail/SOGo"))
-    return "".join(s).replace("{H}", str(H))
+    return "".join(s).replace("{H}", str(H - 10))
 
 
 # ------------------------------------------------------------------ 4. BACKUP FLOW
@@ -335,7 +335,7 @@ def backup():
 
     s.append(box(30, 340, 420, 150, "backup-4tb (NFS)", ["192.168.1.205:/…/proxmox-backup/vzdump",
                                                             "vzdump-*.tar.zst + .log + .notes",
-                                                            "4 TB USB HDD (Seagate IronWolf, ext4)",
+                                                            "4 TB USB HDD · ext4",
                                                             "SMART: short Sun / long 1st of month"], "violet", 13, 10))
     s.append(box(530, 340, 420, 150, "OMV 4 TB — restic repo", ["sftp:root@192.168.1.205:/srv/…/nextcloud",
                                                                    "password file on CT 105 + PVE host",
@@ -378,12 +378,60 @@ def backup():
         s.append(f'<line x1="55" y1="{yy - 12}" x2="1420" y2="{yy - 12}" stroke="#1e293b" stroke-width="1"/>')
 
     s.append(svg_end("backup diagram — zdump snapshot mode + restic + config; all targets are on the 4 TB disk or the NFS share"))
-    return "".join(s).replace("{H}", str(H))
+    return "".join(s).replace("{H}", str(H - 10))
 
+
+
+# ------------------------------------------------------------------ 5. SSO FLOW
+def sso():
+    W, H = 1480, 900
+    s = [svg_start(W, H, "Single sign-on — Authentik OIDC flow"),
+         header("One identity provider (auth.vantonopoulos.gr) · OpenID Connect authorization-code flow · 3 apps integrated")]
+
+    cols = {"b": (80, 320, 240), "a": (580, 320, 740), "i": (1080, 320, 1240)}
+    s.append(box(80, 100, 320, 78, "Browser (user)", ["any device · cookies on *.vantonopoulos.gr"], "cyan", 13, 10))
+    s.append(box(580, 100, 320, 78, "Application (Relying Party)", ["Nextcloud · Proxmox · invoice-tracker", "client_id + client_secret"], "emerald", 13, 10))
+    s.append(box(1080, 100, 320, 78, "Authentik (Identity Provider)", ["/application/o/<slug>/ · token endpoint"], "rose", 13, 10))
+
+    for cx in (240, 740, 1240):
+        s.append(f'<line x1="{cx}" y1="182" x2="{cx}" y2="640" stroke="#334155" stroke-width="1.4" stroke-dasharray="4,4"/>')
+
+    msgs = [
+        (232, "b", "a", "1. GET https://<app>.vantonopoulos.gr", "cyan", None),
+        (272, "a", "b", "2. 302 → auth.vantonopoulos.gr/application/o/<slug>/authorize?client_id=…", "emerald", None),
+        (312, "b", "i", "3. follow redirect (SSO session cookie if already signed in)", "cyan", None),
+        (352, "i", "b", "4. login flow: password (+ TOTP) · consent", "rose", None),
+        (392, "b", "i", "5. submit credentials", "cyan", None),
+        (432, "i", "b", "6. 302 back to app with ?code=…", "rose", None),
+        (472, "b", "a", "7. GET /callback?code=…", "cyan", None),
+        (512, "a", "i", "8. token request (code + client_secret) — server → server", "emerald", "4,3"),
+        (552, "i", "a", "9. id_token + access_token (claims: sub, email, name)", "rose", None),
+        (592, "a", "b", "10. session cookie → app content", "emerald", None),
+    ]
+    for y, frm, to, txt, col, dash in msgs:
+        x1 = cols[frm][2]; x2 = cols[to][2]
+        s.append(arrow(x1 + (6 if x2 > x1 else -6), y, x2 - (6 if x2 > x1 else -6), y, col, dash=dash))
+        s.append(label((x1 + x2) / 2, y - 6, txt, 9.5, MUTED, anchor="middle"))
+
+    s.append(box(60, 648, 1360, 56, "Claims validation & user mapping", ["the app verifies issuer, audience & signature, then maps claims to a local user — Nextcloud: provider identifier SSO, uid = nc_uid · Proxmox: OIDC realm authentik · invoice-tracker: custom client"], "violet", 12.5, 9.5))
+
+    s.append(box(60, 724, 430, 100, "Nextcloud · user_oidc", ["provider identifier: SSO (login button label)",
+                                                                 "discovery: …/application/o/nextcloud/.well-known/openid-configuration",
+                                                                 "uid mapping: nc_uid · display name & email mapped"], "emerald", 12.5, 9))
+    s.append(box(525, 724, 430, 100, "Proxmox VE", ["OIDC realm: authentik",
+                                                        "browser login verified: vasilis@authentik",
+                                                        "permissions via PVE ACLs for the mapped user"], "violet", 12.5, 9))
+    s.append(box(990, 724, 430, 100, "invoice-tracker (custom app)", ["OIDC authorization-code client (Express)",
+                                                                        "session issued after /api/me → 200",
+                                                                        "link to native OIDC library"], "cyan", 12.5, 9))
+
+    s.append(label(60, 855, "own auth (not OIDC): Vaultwarden · Home Assistant · Warpgate · AdGuard · SOGo · OpenMediaVault", 10, DIM))
+    s.append(svg_end("SSO diagram — authorization-code flow; secrets never leave the server-to-server leg (8)"))
+    return "".join(s).replace("{H}", str(H - 10))
 
 if __name__ == "__main__":
     for name, fn in (("architecture.svg", overview), ("network-access.svg", network),
-                     ("mail-flow.svg", mail), ("backup-flow.svg", backup)):
+                     ("mail-flow.svg", mail), ("backup-flow.svg", backup), ("sso-flow.svg", sso)):
         p = os.path.join(OUT, name)
         open(p, "w", encoding="utf-8").write(fn())
         print("wrote", p, os.path.getsize(p))
